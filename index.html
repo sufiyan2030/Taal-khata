@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لکڑی کا حساب</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#f4efe6;color:#222}
+header{background:#6b4423;color:#fff;padding:14px;text-align:center;font-size:20px}
+nav{display:flex;flex-wrap:wrap;background:#8b5a2b}
+nav button{flex:1;min-width:33%;padding:12px 4px;border:0;background:none;color:#fff;font-size:15px}
+nav button.on{background:#f4efe6;color:#6b4423;font-weight:bold}
+.page{display:none;padding:12px}
+.page.on{display:block}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;font-size:16px;border:1px solid #aaa;border-radius:6px}
+button.b{background:#6b4423;color:#fff;border:0;padding:12px;border-radius:6px;font-size:16px;width:100%;margin:4px 0}
+button.s{background:#a33;color:#fff;border:0;padding:6px 10px;border-radius:4px}
+.card{background:#fff;border-radius:8px;padding:10px;margin:8px 0;box-shadow:0 1px 3px #0003}
+.red{color:#b00020;font-weight:bold}
+.green{color:#0a7a2a;font-weight:bold}
+.row{display:flex;justify-content:space-between;gap:8px}
+</style>
+</head>
+<body>
+<header>🪵 لکڑی کا حساب کتاب</header>
+<nav>
+<button id="n0" class="on" onclick="show(0)">خلاصہ</button>
+<button id="n1" onclick="show(1)">پارٹیاں</button>
+<button id="n2" onclick="show(2)">مال بھیجا</button>
+<button id="n3" onclick="show(3)">پیسے وصول</button>
+<button id="n4" onclick="show(4)">مال لیا</button>
+<button id="n5" onclick="show(5)">پیسے دیے</button>
+<button id="n6" onclick="show(6)">کھاتہ</button>
+<button id="n7" onclick="show(7)">بیک اپ</button>
+</nav>
+
+<div class="page on" id="p0"></div>
+
+<div class="page" id="p1">
+<h3>نئی پارٹی (گاہک یا سپلائر)</h3>
+<select id="pt"><option value="گاہک">گاہک</option><option value="سپلائر">سپلائر</option></select>
+<input id="pn" placeholder="نام">
+<input id="pph" placeholder="فون نمبر" type="tel">
+<input id="pa" placeholder="پتہ">
+<textarea id="pnote" placeholder="دوسری تفصیل"></textarea>
+<button class="b" onclick="addParty()">محفوظ کریں</button>
+<div id="plist"></div>
+</div>
+
+<div class="page" id="p2">
+<h3>گاہک کو مال بھیجا</h3>
+<select id="s_p"></select>
+<input id="s_d" type="date">
+<input id="s_item" placeholder="لکڑی کی قسم (مثلاً دیار، شیشم)">
+<input id="s_q" type="number" step="any" placeholder="مقدار (فٹ / من / عدد)" oninput="calc('s')">
+<input id="s_r" type="number" step="any" placeholder="ریٹ" oninput="calc('s')">
+<div class="card">کل رقم: <b id="s_t">0</b></div>
+<input id="s_n" placeholder="نوٹ (گاڑی نمبر وغیرہ)">
+<button class="b" onclick="addTx('s')">محفوظ کریں</button>
+<div id="s_list"></div>
+</div>
+
+<div class="page" id="p3">
+<h3>گاہک سے پیسے وصول ہوئے</h3>
+<select id="r_p"></select>
+<input id="r_d" type="date">
+<input id="r_a" type="number" step="any" placeholder="رقم">
+<input id="r_n" placeholder="نوٹ (نقد / بینک)">
+<button class="b" onclick="addPay('r')">محفوظ کریں</button>
+<div id="r_list"></div>
+</div>
+
+<div class="page" id="p4">
+<h3>سپلائر سے مال لیا</h3>
+<select id="b_p"></select>
+<input id="b_d" type="date">
+<input id="b_item" placeholder="لکڑی کی قسم">
+<input id="b_q" type="number" step="any" placeholder="مقدار" oninput="calc('b')">
+<input id="b_r" type="number" step="any" placeholder="ریٹ" oninput="calc('b')">
+<div class="card">کل رقم: <b id="b_t">0</b></div>
+<input id="b_n" placeholder="نوٹ">
+<button class="b" onclick="addTx('b')">محفوظ کریں</button>
+<div id="b_list"></div>
+</div>
+
+<div class="page" id="p5">
+<h3>سپلائر کو پیسے دیے</h3>
+<select id="y_p"></select>
+<input id="y_d" type="date">
+<input id="y_a" type="number" step="any" placeholder="رقم">
+<input id="y_n" placeholder="نوٹ">
+<button class="b" onclick="addPay('y')">محفوظ کریں</button>
+<div id="y_list"></div>
+</div>
+
+<div class="page" id="p6">
+<h3>پارٹی کا کھاتہ</h3>
+<select id="k_p" onchange="ledger()"></select>
+<div id="k_out"></div>
+</div>
+
+<div class="page" id="p7">
+<h3>بیک اپ</h3>
+<button class="b" onclick="backup()">حساب کی کاپی فائل میں نکالیں</button>
+<p>بیک اپ کی فائل بحال کریں:</p>
+<input type="file" id="rf" accept=".json" onchange="restore(event)">
+<p>ہر ہفتے بیک اپ ضرور نکالیں۔ Chrome کا ڈیٹا صاف کرنے سے حساب مٹ سکتا ہے۔</p>
+</div>
+
+<script>
+var DB=JSON.parse(localStorage.getItem('lakri')||'{"parties":[],"tx":[],"pay":[]}');
+function save(){localStorage.setItem('lakri',JSON.stringify(DB))}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+function pname(id){var p=DB.parties.find(function(x){return x.id==id});return p?p.name:'؟'}
+function show(i){
+ for(var k=0;k<8;k++){document.getElementById('p'+k).classList.toggle('on',k==i);document.getElementById('n'+k).classList.toggle('on',k==i)}
+ refresh();
+}
+function fillSel(id,type){
+ var s=document.getElementById(id),v=s.value;
+ s.innerHTML=DB.parties.filter(function(p){return !type||p.type==type}).map(function(p){return '<option value="'+p.id+'">'+p.name+'</option>'}).join('');
+ if(v)s.value=v;
+}
+function addParty(){
+ var n=document.getElementById('pn').value.trim();
+ if(!n){alert('نام لکھیں');return}
+ DB.parties.push({id:uid(),type:document.getElementById('pt').value,name:n,phone:document.getElementById('pph').value,addr:document.getElementById('pa').value,note:document.getElementById('pnote').value});
+ save();['pn','pph','pa','pnote'].forEach(function(i){document.getElementById(i).value=''});refresh();
+}
+function calc(t){
+ var q=+document.getElementById(t+'_q').value,r=+document.getElementById(t+'_r').value;
+ document.getElementById(t+'_t').textContent=fmt(q*r);
+}
+function addTx(t){
+ var p=document.getElementById(t+'_p').value;
+ if(!p){alert('پہلے پارٹی بنائیں');return}
+ var q=+document.getElementById(t+'_q').value,r=+document.getElementById(t+'_r').value;
+ if(!q||!r){alert('مقدار اور ریٹ لکھیں');return}
+ DB.tx.push({id:uid(),kind:t,party:p,date:document.getElementById(t+'_d').value||today(),item:document.getElementById(t+'_item').value,qty:q,rate:r,total:q*r,note:document.getElementById(t+'_n').value});
+ save();['_item','_q','_r','_n'].forEach(function(s){document.getElementById(t+s).value=''});calc(t);refresh();
+}
+function addPay(t){
+ var p=document.getElementById(t+'_p').value;
+ if(!p){alert('پہلے پارٹی بنائیں');return}
+ var a=+document.getElementById(t+'_a').value;
+ if(!a){alert('رقم لکھیں');return}
+ DB.pay.push({id:uid(),kind:t,party:p,date:document.getElementById(t+'_d').value||today(),amount:a,note:document.getElementById(t+'_n').value});
+ save();document.getElementById(t+'_a').value='';document.getElementById(t+'_n').value='';refresh();
+}
+function del(coll,id){
+ if(!confirm('کیا واقعی مٹانا ہے؟'))return;
+ DB[coll]=DB[coll].filter(function(x){return x.id!=id});save();refresh();
+}
+function balance(pid){
+ var p=DB.parties.find(function(x){return x.id==pid});
+ var sold=0,got=0,bought=0,paid=0;
+ DB.tx.forEach(function(x){if(x.party==pid){if(x.kind=='s')sold+=x.total;else bought+=x.total}});
+ DB.pay.forEach(function(x){if(x.party==pid){if(x.kind=='r')got+=x.amount;else paid+=x.amount}});
+ return {sold:sold,got:got,bought:bought,paid:paid,recv:sold-got,pay:bought-paid};
+}
+function summary(){
+ var tr=0,tp=0,h='';
+ DB.parties.forEach(function(p){
+  var b=balance(p.id);
+  if(b.recv>0)tr+=b.recv;
+  if(b.pay>0)tp+=b.pay;
+  if(b.recv!=0||b.pay!=0){
+   h+='<div class="card"><b>'+p.name+'</b> ('+p.type+')<br>';
+   if(b.recv!=0)h+='ہم نے لینے ہیں: <span class="green">'+fmt(b.recv)+'</span><br>';
+   if(b.pay!=0)h+='ہم نے دینے ہیں: <span class="red">'+fmt(b.pay)+'</span>';
+   h+='</div>';
+  }
+ });
+ document.getElementById('p0').innerHTML='<div class="card"><div class="row"><span>کل وصولی باقی:</span><span class="green">'+fmt(tr)+'</span></div><div class="row"><span>کل ادائیگی باقی:</span><span class="red">'+fmt(tp)+'</span></div></div><h3>بقایا جات</h3>'+(h||'<p>ابھی کوئی بقایا نہیں</p>');
+}
+function partyList(){
+ document.getElementById('plist').innerHTML=DB.parties.map(function(p){
+  return '<div class="card"><div class="row"><b>'+p.name+' ('+p.type+')</b><button class="s" onclick="del(\'parties\','+p.id+')">مٹائیں</button></div>'+(p.phone?'📞 '+p.phone+'<br>':'')+(p.addr?'📍 '+p.addr+'<br>':'')+(p.note||'')+'</div>';
+ }).join('');
+}
+function txList(t){
+ var coll=DB.tx.filter(function(x){return x.kind==t}).slice().reverse().slice(0,30);
+ document.getElementById(t+'_list').innerHTML='<h4>حالیہ اندراج</h4>'+coll.map(function(x){
+  return '<div class="card"><div class="row"><b>'+pname(x.party)+'</b><span>'+x.date+'</span></div>'+x.item+' — '+fmt(x.qty)+' × '+fmt(x.rate)+' = <b>'+fmt(x.total)+'</b><br>'+(x.note||'')+'<br><button class="s" onclick="del(\'tx\','+x.id+')">مٹائیں</button></div>';
+ }).join('');
+}
+function payList(t){
+ var coll=DB.pay.filter(function(x){return x.kind==t}).slice().reverse().slice(0,30);
+ document.getElementById(t+'_list').innerHTML='<h4>حالیہ اندراج</h4>'+coll.map(function(x){
+  return '<div class="card"><div class="row"><b>'+pname(x.party)+'</b><span>'+x.date+'</span></div>رقم: <b>'+fmt(x.amount)+'</b><br>'+(x.note||'')+'<br><button class="s" onclick="del(\'pay\','+x.id+')">مٹائیں</button></div>';
+ }).join('');
+}
+function ledger(){
+ var pid=document.getElementById('k_p').value;
+ if(!pid){document.getElementById('k_out').innerHTML='';return}
+ var p=DB.parties.find(function(x){return x.id==pid}),b=balance(pid),rows=[];
+ DB.tx.forEach(function(x){if(x.party==pid)rows.push({d:x.date,t:(x.kind=='s'?'مال بھیجا: ':'مال لیا: ')+x.item+' '+fmt(x.qty)+' × '+fmt(x.rate),a:x.total})});
+ DB.pay.forEach(function(x){if(x.party==pid)rows.push({d:x.date,t:(x.kind=='r'?'وصول: ':'ادا کیا: ')+(x.note||''),a:-x.amount})});
+ rows.sort(function(a,b){return a.d<b.d?-1:1});
+ var h='<div class="card"><b>'+p.name+'</b><br>'+(p.phone||'')+' '+(p.addr||'')+'<hr>';
+ h+='کل بھیجا: '+fmt(b.sold)+' | وصول: '+fmt(b.got)+'<br>کل لیا: '+fmt(b.bought)+' | ادا کیا: '+fmt(b.paid)+'<br>';
+ h+='<b>خالص بقایا: '+(b.recv-b.pay>=0?'<span class="green">ہم نے لینے ہیں '+fmt(b.recv-b.pay)+'</span>':'<span class="red">ہم نے دینے ہیں '+fmt(b.pay-b.recv)+'</span>')+'</b></div>';
+ h+=rows.map(function(r){return '<div class="card"><div class="row"><span>'+r.d+'</span><b>'+fmt(r.a)+'</b></div>'+r.t+'</div>'}).join('');
+ document.getElementById('k_out').innerHTML=h;
+}
+function refresh(){
+ fillSel('s_p','گاہک');fillSel('r_p','گاہک');fillSel('b_p','سپلائر');fillSel('y_p','سپلائر');fillSel('k_p');
+ ['s_d','r_d','b_d','y_d'].forEach(function(i){var e=document.getElementById(i);if(!e.value)e.value=today()});
+ summary();partyList();txList('s');txList('b');payList('r');payList('y');ledger();
+}
+function backup(){
+ var b=new Blob([JSON.stringify(DB)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='lakri-backup-'+today()+'.json';a.click();
+}
+function restore(e){
+ var f=e.target.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(){try{DB=JSON.parse(r.result);save();refresh();alert('بحال ہو گیا')}catch(x){alert('فائل درست نہیں')}};r.readAsText(f);
+}
+refresh();
+</script>
+</body>
+</html>
